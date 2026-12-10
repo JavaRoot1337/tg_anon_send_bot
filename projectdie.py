@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher, F, types
+from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import CommandStart, CommandObject
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
@@ -199,7 +200,7 @@ async def process_msg(message: types.Message):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [
-            InlineKeyboardButton(text="Реплей 💬", callback_data=f"reply:{sender_id}"),
+            InlineKeyboardButton(text="Ответить", callback_data=f"reply:{sender_id}"),
             InlineKeyboardButton(text="Заблокировать", callback_data=f"block:{sender_id}")
         ]
     ])
@@ -213,7 +214,8 @@ async def process_msg(message: types.Message):
 
         targets.pop(sender_id, None)
         await message.answer("Сообщение доставлено.")
-    except Exception:
+    except TelegramAPIError as exc:
+        logging.warning("Failed to deliver message to %s: %s", target_id, exc)
         await message.answer("Не удалось доставить сообщение. Возможно, пользователь заблокировал бота.")
 
 async def main():
